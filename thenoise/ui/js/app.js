@@ -613,6 +613,8 @@ async function applyModelState() {
   const views = (mesh && mesh.mv2d) || 1;
   showSlot('mesh_', 'views', models === null || !!mesh?.i2d || views > 1,
     {many: views > 1});
+  // A coarse-mesh slot only for a cascade model that refines one (Direct3D-V3).
+  showSlot('mesh_', 'coarse', models === null || !!mesh?.coarse);
 
   const shapeFields = caps.mesh_fields || {};
   for (const [prefix, names] of Object.entries(PANES)) {

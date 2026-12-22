@@ -31,7 +31,7 @@ const FLOWS = {
     progressLabels: { conditioning: 'reading the image', sampling: 'shaping',
                       cutting: 'cutting the surface' },
     tabs: [
-      { id: 'main', label: 'Main', slots: ['views'],
+      { id: 'main', label: 'Main', slots: ['views', 'coarse'],
         groups: ['prompt', 'lora', 'shape', 'output'] },
       { id: 'sampling', label: 'Sampling',
         groups: ['render', 'sampler'] },

@@ -1,0 +1,23 @@
+{
+  "checkpoints": {
+    "main": "wushuang98/Direct3D-V3-1.1:shape_transformers_512/model.safetensors",
+    "shape_1024": "wushuang98/Direct3D-V3-1.1:shape_transformers_1024/model.safetensors",
+    "shape_1536": "wushuang98/Direct3D-V3-1.1:shape_transformers_1536/model.safetensors"
+  },
+  "labels": [
+    "3d"
+  ],
+  "recipe": "thenoise",
+  "recipe_options": {
+    "cfg_scale": 4.0,
+    "steps": 15,
+    "resolution": 1024,
+    "max_tokens": 180000,
+    "triangles": 0.05,
+    "output_format": "glb"
+  },
+  "registry_source": "huggingface",
+  "size": 18.6,
+  "source": "huggingface",
+  "model_name": "user.Direct3D-V3-1.1"
+}

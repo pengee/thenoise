@@ -46,6 +46,8 @@ packages = [
     "thenoise.dit.h3",
     "thenoise.dit.ideogram46",
     "thenoise.dit.hunyuan3d21",
+    "thenoise.dit.direct3dv3",
+    "thenoise.dit.vecshape",
     "thenoise.dit.krea2",
     "thenoise.dit.mage_flow",
     "thenoise.dit.ming_image",
@@ -79,5 +81,7 @@ packages = [
 "thenoise.utils.text_encoder" = ["configs/**/*"]
 # Committed Sesqui latent upscaler weights.
 "thenoise.upscale" = ["weights/**/*"]
+# Vendored marching-cubes triangle table (drops the runtime scikit-image dependency).
+"thenoise.dit.direct3dv3" = ["*.npz"]
 # Web UI
 "thenoise.ui" = ["**/*"]

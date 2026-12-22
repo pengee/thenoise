@@ -38,7 +38,7 @@ def test_a_field_declares_which_part_of_a_run_it_belongs_to():
     """A field with no stage is keyed by no cache, so its number would be reused across a
     request that changed it. `scale` is applied to the written file, so it keys nothing."""
     assert in_stage(CONDITION) == ()
-    assert in_stage(SAMPLING) == ("latents",)
+    assert in_stage(SAMPLING) == ("latents", "resolution", "max_tokens")
     assert set(in_stage(CUT)) == {"octree_resolution", "bounds", "mc_level"}
 
 
@@ -59,7 +59,8 @@ def test_a_shape_is_written_at_its_own_size_unless_asked_otherwise():
 
 def test_only_the_fields_a_model_accepts_come_out_of_the_lookup():
     assert lookup("latents") == {"scale": DEFAULT_MESH_SCALE, "latents": 4096}
-    assert set(lookup("latents", "bounds", "mc_level", "octree_resolution")) == set(ALL)
+    assert set(lookup("latents", "bounds", "mc_level", "octree_resolution")) == {
+        "scale", "latents", "bounds", "mc_level", "octree_resolution"}
 
 
 def test_a_field_the_loaded_model_does_not_accept_is_refused_by_name():
@@ -95,7 +96,15 @@ def test_a_field_a_model_accepts_with_no_standard_behind_it_is_refused():
                   prefer(MeshSpec(image=b"png"), model.standards))
 
 
-def test_the_shipped_shape_model_accepts_every_field_the_medium_declares():
-    """A declaration and a model's answer drifting apart is how a field goes mute."""
-    assert set(Hunyuan3D21ShapeModel.MESH_FIELDS) == set(ALL)
+def test_every_declared_field_is_served_by_some_shipped_shape_model():
+    """A field the medium declares that no model answers is mute. No single shape model takes
+    them all any more - the cascade's knobs belong to Direct3D-V3 - so across the shipped shape
+    models every declared field has to find a home."""
+    from thenoise.models.direct3dv3 import Direct3DV3ShapeModel
+    from thenoise.models.vecshape import VecShapeShapeModel
+
+    served = set()
+    for model in (Hunyuan3D21ShapeModel, VecShapeShapeModel, Direct3DV3ShapeModel):
+        served |= set(model.MESH_FIELDS)
+    assert served == set(ALL)
 

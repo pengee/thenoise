@@ -13,7 +13,7 @@ from thenoise.mesh.spec import MeshSpec, ResolvedMesh
 from thenoise.models.mesh_base import Phase, ShapeRun
 from thenoise.stages import Stages
 from thenoise.utils.image_tensor import load_image
-from thenoise.utils.pipeline_cache import PipelineCache, content_digest
+from thenoise.utils.pipeline_cache import PipelineCache, content_digest, file_digest
 
 from .finish import finish_mesh
 from .write import write_mesh
@@ -50,6 +50,8 @@ class MeshPipelineController:
             # The picture is keyed by its pixels: a re-saved reference is still the same one.
             carrier: Any = None
             key: tuple = content_digest(images)
+            if spec.coarse_mesh is not None:
+                key = (*key, *file_digest([spec.coarse_mesh]))
             for phase in model.MESH_PHASES:
                 progress(phase.name)
                 key = (*key, *self._reads(phase, spec))

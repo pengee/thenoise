@@ -93,6 +93,7 @@ The families, each with its own page for its recipes, its variants and its setti
 | H3-Image | [page](models/h3-image.md) | MOSS-Image | [page](models/moss-image.md) |
 | H3-Video | [page](models/h3-video.md) | Wan 2.2 | [page](models/wan22.md) |
 | Hunyuan3D 2.1 *(shape)* | [page](models/hunyuan3d-2.1.md) | Z-Image / Turbo | [page](models/zimage.md) |
+| Direct3D-V3 *(shape)* | [page](models/direct3dv3.md) | VecShape *(shape)* | [page](models/vecshape.md) |
 | Krea 2 | [page](models/krea2.md) | Ideogram 4.6 | [page](models/ideogram-4.6.md) |
 | LTX 2.3 and 2.5 | [page](models/ltx.md) | | |
 

@@ -285,6 +285,9 @@ def _add_mesh_args(p: argparse.ArgumentParser) -> None:
                    help="the picture whose shape to reconstruct; repeat once per view of "
                         "one object, in front, left, back, right order (the only "
                         "conditioning this medium reads)")
+    p.add_argument("--coarse-mesh", metavar="PATH",
+                   help="an aligned coarse mesh (glb or obj) for a cascade model such as "
+                        "Direct3D-V3 to refine; generate one with the VecShape model first")
     _add_solver_args(p)
     add_flags(p, ShapeOptions, bounds=True)
     add_flags(p, MeshFinishOptions, bounds=True)

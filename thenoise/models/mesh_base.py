@@ -112,6 +112,7 @@ class MeshModel(DiffusionModel):
             seed=resolve_seed(request.seed), output_format=output_format,
             fields=fields_of(request, self, pref), lora_specs=loras,
             finish=options_from(request),
+            coarse_mesh=getattr(request, "coarse_mesh", None),
         )
 
     def _check_mode(self, images: tuple[bytes, ...]) -> None:

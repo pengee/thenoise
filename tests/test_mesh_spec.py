@@ -150,7 +150,7 @@ def test_the_echo_leaves_the_picture_out():
     assert public["mode"] == "i2d"
     assert set(public) <= {"mode", "steps", "sigmas", "flow_shift", "guidance_scale",
                            "sampler", "seed", "optimizations", "output_format",
-                           "lora_specs",
+                           "lora_specs", "coarse_mesh",
                            "finish", "scale", "latents", "octree_resolution", "bounds",
                            "mc_level"}
     assert public["sigmas"] is None, "the ladder is part of what the run answers to"

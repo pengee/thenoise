@@ -8,6 +8,7 @@ from thenoise.utils.safetensors import Header, as_header
 from .base import DiffusionModel
 from .video_base import VideoModel
 from .anima import AnimaModel
+from .direct3dv3 import Direct3DV3ShapeModel
 from .fibo2 import Fibo2Model
 from .flux_klein import FluxKleinModel
 from .flux3 import Flux3Model
@@ -24,6 +25,7 @@ from .qwen_image import QwenImageModel
 from .qwen_image21 import QwenImage21Model
 from .wan_video import Wan22Model
 from .ltx_video import LTX23Video, LTX25Video
+from .vecshape import VecShapeShapeModel
 
 MODEL_CATALOG: list[type] = [
     Krea2Model,
@@ -44,6 +46,8 @@ MODEL_CATALOG: list[type] = [
     LTX23Video,
     LTX25Video,
     Hunyuan3D21ShapeModel,
+    Direct3DV3ShapeModel,
+    VecShapeShapeModel,
 ]
 
 

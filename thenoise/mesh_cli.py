@@ -38,6 +38,8 @@ def run_mesh(args) -> None:
     from .mesh.spec import OUTPUT_FORMATS, MeshSpec
 
     check_solver(args.sampler, "mesh")
+    coarse_mesh = (read_media(args.coarse_mesh, "mesh", "--coarse-mesh")
+                   if getattr(args, "coarse_mesh", None) else None)
     try:
         spec = MeshSpec(
             image=[read_media(path, "mesh") for path in args.image],
@@ -45,7 +47,7 @@ def run_mesh(args) -> None:
             guidance_scale=args.guidance_scale, sampler=args.sampler,
             optimizations=args.optimizations, seed=args.seed,
             output_format=container_of(args.out, args.output_format, OUTPUT_FORMATS),
-            lora_specs=args.lora or None,
+            lora_specs=args.lora or None, coarse_mesh=coarse_mesh,
             **flat_values(ShapeOptions, args, noun="shape"), **flat_options(args),
         )
     except ValidationError as e:

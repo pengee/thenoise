@@ -1,0 +1,22 @@
+{
+  "checkpoints": {
+    "main": "wushuang98/VecShape:dit/model.safetensors",
+    "shape_vae": "wushuang98/VecShape:vae_decoder/model.safetensors"
+  },
+  "labels": [
+    "3d"
+  ],
+  "recipe": "thenoise",
+  "recipe_options": {
+    "cfg_scale": 5.0,
+    "steps": 50,
+    "latents": 4096,
+    "octree_resolution": 512,
+    "triangles": 0.05,
+    "output_format": "glb"
+  },
+  "registry_source": "huggingface",
+  "size": 16.2,
+  "source": "huggingface",
+  "model_name": "user.VecShape"
+}

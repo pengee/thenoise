@@ -104,6 +104,25 @@ def media_size(data: bytes) -> Optional[tuple[int, int]]:
     return None
 
 
+def verified_mesh(field: str, encoded: str) -> bytes:
+    """One base64 coarse mesh (glb or obj) from the wire, checked before a job is accepted.
+
+    A coarse mesh is not a picture, so it cannot ride :func:`verified_picture`; this only
+    decodes and does a cheap header sniff, leaving the real parse to :func:`load_coarse`.
+    """
+    try:
+        data = base64.b64decode(encoded, validate=True)
+    except (binascii.Error, ValueError) as e:
+        raise ValueError(f"{field} must be valid base64 bytes") from e
+    if not data:
+        raise ValueError(f"{field} must not be empty")
+    head = data.lstrip()[:8]
+    if not (data[:4] == b"glTF" or head.startswith(b"v ") or head.startswith(b"#")
+            or head.startswith(b"o ") or head.startswith(b"mtllib")):
+        raise ValueError(f"{field} must be a glb or obj mesh")
+    return data
+
+
 def verified_media(field: str, encoded: str) -> bytes:
     """One base64 reference from the wire, checked before a multi-minute job is accepted.
 
@@ -251,4 +270,4 @@ def pcm_resample(pcm: Union[torch.Tensor, np.ndarray], src_rate: int, dst_rate: 
 __all__ = ["MAX_REFERENCE_SECONDS", "ReferenceMedia", "media_kind", "media_size",
            "pcm_array",
            "pcm_resample", "read_media", "read_reference", "verified_media",
-           "verified_picture"]
+           "verified_mesh", "verified_picture"]

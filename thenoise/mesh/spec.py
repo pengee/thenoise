@@ -36,6 +36,9 @@ class ResolvedMesh:
     fields: dict[str, Any]
     lora_specs: dict[str, list[str]]
     finish: MeshFinishOptions
+    #: An aligned coarse mesh (glb or obj) a cascade refines; ``None`` when the model does
+    #: not need one, or the medium generated it upstream of this record.
+    coarse_mesh: bytes | None = None
 
     @property
     def mode(self) -> str:
@@ -50,6 +53,7 @@ class ResolvedMesh:
             "guidance_scale": self.guidance_scale, "sampler": self.sampler,
             "optimizations": list(self.optimizations),
             "seed": self.seed, "output_format": self.output_format,
+            "coarse_mesh": bool(self.coarse_mesh),
             **self.fields,
             "lora_specs": self.lora_specs, "finish": asdict(self.finish),
         }
@@ -69,6 +73,8 @@ class _MeshBody(BaseModel):
     seed: Seed = None
     output_format: Literal["glb", "obj", "stl"] | None = None
     lora_specs: LoraSpecs = None
+    #: An aligned coarse mesh (glb or obj) a cascade refines, as raw bytes on the wire.
+    coarse_mesh: bytes | None = None
 
     @property
     def images(self) -> tuple[bytes, ...]:

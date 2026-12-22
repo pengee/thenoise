@@ -324,9 +324,11 @@ Waiting for a clip is the difference from the job API: queue the same render wit
 ## Generate a single shape
 
 Reconstructs the surface in one picture and writes it to `--out` as `.glb`, `.obj` or
-`.stl`. Needs a mesh model — [hunyuan3d-2.1](models/hunyuan3d-2.1.md) is the one supported today
-— whose transformer, conditioner and codec live in one file, so `--dit` is the only path
-flag.
+`.stl`. Needs a mesh model — [hunyuan3d-2.1](models/hunyuan3d-2.1.md) (transformer,
+conditioner and codec in one file, so `--dit` is the only path flag), or the
+[VecShape](models/vecshape.md) → [Direct3D-V3](models/direct3dv3.md) chain, where
+Direct3D-V3 refines a coarse mesh (from `--coarse-mesh`, made by VecShape) through a
+three-stage cascade.
 
 ```bash
 ./thenoise.sh mesh \
@@ -337,6 +339,9 @@ flag.
 | Flag | Required | Default | Description |
 |------|----------|---------|-------------|
 | `--image` | yes | — | The picture whose shape to reconstruct. Repeat it for the views of one object, which only a model with a multi-view tower accepts |
+| `--coarse-mesh` | Direct3D-V3: yes | — | An aligned coarse mesh (`.glb`/`.obj`) for a cascade model to refine; generate one with VecShape. Refused by models that do not take one |
+| `--resolution` | no | model default | The Direct3D-V3 cascade's output resolution: `512`, `1024` or `1536`; each stage refines the one before it |
+| `--max-tokens` | no | model default | The most sparse tokens a Direct3D-V3 stage may use; a busy shape is scaled to fit |
 | `--latents` | no | model default | Latent tokens to denoise |
 | `--steps`, `--guidance-scale`, `--sampler`, `--seed` | no | model default | Sampling parameters, as for `generate` |
 | `--sigmas` | no | the model's schedule | The ladder to walk instead of the model's, as for `generate`: one step per interval, so it settles the length (see [Custom sigmas](api.md#custom-sigmas)) |

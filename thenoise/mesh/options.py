@@ -37,6 +37,23 @@ class ShapeOptions:
         None, label="Surface offset", ge=-0.5, le=0.5, stage=CUT,
         help="move the surface in or out: higher - trims material away, lower - keeps")
 
+    #: The Direct3D-V3 cascade's per-request knobs. Declared for the whole medium, but only
+    #: the model that lists them in ``MESH_FIELDS`` accepts them; a request naming one
+    #: against another model is refused, so the models sharing the medium never see them.
+    #: ``mc_threshold`` and ``target_faces`` are deliberately NOT wire fields: a medium
+    #: field carries one default, which would override each stage's own threshold
+    #: (0.1 / 0.0 / 0.0) and the finish chain, breaking the released pipeline's fidelity.
+    #: They stay model-scoped (``DEFAULT_PREFS``, read by the adapter) until the medium can
+    #: express a per-stage or "model decides" default.
+    resolution: Optional[int] = option(
+        None, label="Output resolution", choices=(512, 1024, 1536), ge=512, le=1536,
+        stage=SAMPLING,
+        help="the cascade's output resolution; each stage refines the one before it")
+
+    max_tokens: Optional[int] = option(
+        None, label="Token ceiling", ge=1, le=2_000_000, stage=SAMPLING,
+        help="the most sparse tokens a stage may use; a busy shape is scaled to fit")
+
     def __post_init__(self) -> None:
         validate(self)
 

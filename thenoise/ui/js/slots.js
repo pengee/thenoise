@@ -9,6 +9,9 @@ const MEDIA = {
            upTo: 8, pick: 'references'},
   views: {field: 'image', many: true, accept: 'image/*', label: 'View of one shape',
           note: 'front, left, back, right', upTo: 4, pick: 'views of the shape'},
+  coarse: {field: 'coarse_mesh', accept: '.glb,.gltf,.obj,model/gltf-binary',
+           label: 'Coarse mesh', note: 'a cascade refines it; generate one with VecShape',
+           pick: 'a coarse mesh'},
 };
 
 const KIND_WORDS = { picture: 'image', video: 'clip', audio: 'sound' };

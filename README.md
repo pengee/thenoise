@@ -93,6 +93,8 @@ model repainting the picture it was given. Ask for it with `ref_method: vision`.
 | Model | Image-to-shape | Details |
 |---|---|---|
 | **Hunyuan3D 2.1 shape**, transformer, image conditioner and shape codec in one file | ✓ | [hunyuan3d-2.1](docs/models/hunyuan3d-2.1.md) |
+| **Direct3D-V3 1.1**, a three-stage sparse-voxel cascade refining a coarse mesh, DINOv3-conditioned | ✓ | [direct3dv3](docs/models/direct3dv3.md) |
+| **VecShape**, single-image coarse mesh — the generator that feeds Direct3D-V3 | ✓ | [vecshape](docs/models/vecshape.md) |
 
 
 ## How does it compare to ComfyUI?

@@ -123,13 +123,56 @@ uv pip install -e ".[dev]"
 
 ## Running the tests
 
-The test suite is designed to run without real model weights:
+The test suite runs without real model weights and without a GPU — anything that
+needs a device skips itself. On a box that already has the ROCm `.venv` from step 6
+above:
 
 ```bash
 .venv/bin/python -m pytest tests/ -q
 ```
 
 Run this before pushing or opening a PR.
+
+## Running the tests without a ROCm build
+
+CI runs the whole suite on a plain runner with a **CPU-only** `torch` — no AMD GPU,
+no ROCm — see [`tests.yml`](../.github/workflows/tests.yml). Reproduce it on any
+machine (linux, Windows, a laptop) by building a fresh CPU venv instead of running
+`thenoise.sh`:
+
+```bash
+uv venv --python 3.14 .venv
+
+# torch is deliberately absent from pyproject.toml, and PyPI's default torch is a
+# CUDA build, so take the CPU wheel from the PyTorch index FIRST — installed after
+# the project, transformers' own torch pin re-resolves the CUDA one. The /cpu index
+# serves the CPU wheel for your OS.
+uv pip install --python .venv/bin/python \
+  --index-url https://download.pytorch.org/whl/cpu torch torchvision
+
+# comfy-kitchen from PyPI: the fork's wheels are HIP-only.
+uv pip install --python .venv/bin/python comfy-kitchen==0.2.44
+
+uv pip install --python .venv/bin/python -e ".[dev]"
+```
+
+Confirm it really is a CPU build, then run the suite:
+
+```bash
+.venv/bin/python -c "import torch; assert not torch.version.cuda and not torch.version.hip"
+.venv/bin/python -m pytest tests/ -q
+```
+
+> **Never `uv sync`** here either: it re-resolves and can pull the CUDA `torch` over
+> the CPU one — `uv pip install` only, as above. On Windows the venv's Python is
+> `.venv\Scripts\python.exe`, and `--python 3.14` matches CI but any interpreter with
+> a CPU torch build works.
+
+This is the same suite CI runs, so a green run here is a change's CPU gate — the
+Direct3D-V3 and VecShape port included (their weight-free tests are
+`tests/test_direct3dv3_*.py` and `tests/test_vecshape_dit.py`). The GPU-only cases
+skip themselves; the device half (attention parity, a real generation) is in that
+model's runbook, e.g. [`runbooks/direct3dv3-linux.md`](../runbooks/direct3dv3-linux.md).
 
 ## Building the portable bundles
 
