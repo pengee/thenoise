@@ -12,6 +12,7 @@ validated on device, like ``models/direct3dv3.py``.
 """
 import json
 import sys
+import textwrap
 from types import SimpleNamespace
 
 import pytest
@@ -45,12 +46,37 @@ TINY = dict(latent_dim=8, width=16, context_width=8, heads=2, depth=4, mlp_ratio
 
 
 def test_import_contract_without_cuda_only_packages():
-    """The whole package loads with no transformers/torchvision/flash_attn present."""
-    import thenoise.dit.vecshape as vecshape
-    for banned in ("transformers", "torchvision", "flash_attn"):
-        assert banned not in sys.modules, f"{banned} leaked into a module load"
-    assert vecshape.VecSetDiT and vecshape.ShapeVAEDecoder
-    assert vecshape.DINOv2FeatureExtractor and vecshape.sample_velocity
+    """The whole package loads with no transformers/torchvision/flash_attn present.
+
+    In a child interpreter, and with the three names refused by an import hook: the
+    suite runs in one process, and the conftest's own text encoder stub already pulled
+    ``transformers`` in, so asserting on this process' ``sys.modules`` would only prove
+    which test file ran first. Blocking them is the actual contract — a lazy import is
+    worth nothing on a machine that happens to have the wheel.
+    """
+    import subprocess
+
+    child = textwrap.dedent("""
+        import sys
+
+        BANNED = ("transformers", "torchvision", "flash_attn")
+
+        class NotHere:
+            def find_spec(self, name, path=None, target=None):
+                if name.split(".")[0] in BANNED:
+                    raise ImportError(f"{name} is not installed here")
+                return None
+
+        sys.meta_path.insert(0, NotHere())
+        import thenoise.dit.vecshape as vecshape
+        assert vecshape.VecSetDiT and vecshape.ShapeVAEDecoder
+        assert vecshape.DINOv2FeatureExtractor and vecshape.sample_velocity
+        leaked = [name for name in BANNED if name in sys.modules]
+        assert not leaked, f"{leaked} leaked into a module load"
+    """)
+    result = subprocess.run([sys.executable, "-c", child],
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr.strip()
 
 
 def tiny_dit(seed=0) -> VecSetDiT:

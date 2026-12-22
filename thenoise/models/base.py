@@ -103,6 +103,13 @@ class DiffusionModel(LoRASupport, ABC):
     #: How this model can use a reference picture, best first; empty means none.
     REF_METHODS: ClassVar[Tuple[str, ...]] = ()
 
+    #: Whether a pass walks :meth:`schedule` at all. Every adapter does except one that
+    #: runs its own sampler inside :meth:`solve` (a consistency sampler, a cascade): it
+    #: builds its own grids per stage, so the shared ladder — one ``Step`` per iteration,
+    #: 1 to 0 — describes no run of its kind. Declared here, not in a test's exclusion
+    #: list, because opting out of the contract is the adapter's claim to make.
+    WALKS_LADDER: ClassVar[bool] = True
+
     #: Created by ``start_kv_caches``, dropped by ``end_kv_caches``.
     _kv_caches: Optional[Dict[str, KVCache]] = None
 

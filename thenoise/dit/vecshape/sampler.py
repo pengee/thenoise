@@ -20,7 +20,10 @@ negated, every update is term-for-term the same. Hence:
   loop evaluates once more, at the terminal ``sigma_v = 1``, with ``delta = 0``;
   that evaluation changes nothing, so the walk skips it and the result is identical.
   ``steps == 1`` is the exception upstream makes with its appended ``1``: one full
-  step from ``sigma_v = 0``, expressed here as the grid ``[1.0, 0.0]``.
+  step from ``sigma_v = 0``, expressed here as the grid ``[1.0, 0.0]``. The adapter
+  therefore asks for ``steps + 1`` points, so the engine's ``steps`` counts walk steps
+  — one ``denoise_step`` each, which is what every other adapter serves and what a
+  progress bar counts down — rather than upstream's ``steps - 1``.
 * :func:`velocity` performs the double inversion — DiT called at ``t = 1 - σ``,
   answer negated — exactly as ``Hunyuan3D21ShapeModel._velocity`` does for its
   own count-up DiT.

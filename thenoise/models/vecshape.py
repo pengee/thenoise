@@ -11,9 +11,10 @@ it, no override (the full statement and the parity anchor are in
 
 * The DiT counts up (``t`` 0 at noise, 1 at clean), so ``_velocity`` evaluates at
   ``1 - sigma`` and negates, the same move Hunyuan3D21 makes for its own count-up
-  DiT. The uniform ladder is ``steps`` grid points, matching upstream's
-  ``linspace(0, 1, steps)``; the released loop's terminal evaluation has ``dt = 0``
-  and is not repeated here, which changes nothing.
+  DiT. The ladder is the uniform one, at ``steps + 1`` grid points: the released
+  loop's terminal evaluation has ``dt = 0`` and is not repeated, so the engine's
+  ``steps`` (one denoise iteration each) is upstream's count minus one. Hunyuan3D21
+  makes the same call for the same reason.
 * CFG composes the released way — ``v_uncond + s·(v_cond - v_uncond)`` — with the
   unconditional context zeros like upstream's, gated by the house rule
   (``guidance_scale > 1.0``) rather than upstream's ``> 0``.
@@ -192,8 +193,16 @@ class VecShapeShapeModel(MeshModel):
                                       num_latents=resolved.fields["latents"])
 
     def schedule(self, params: VecShapeSamplingParams) -> list[Step]:
-        """``Step.t`` is the sigma. A requested grid replaces this in ``run_schedule``."""
-        grid = sigma_grid(params.steps)
+        """``Step.t`` is the sigma. A requested grid replaces this in ``run_schedule``.
+
+        The engine's contract is one ``Step`` per denoise iteration, so its ``steps`` is
+        ``steps + 1`` grid points. Upstream's ``linspace(0, 1, steps)`` travels in
+        ``steps - 1`` of them because its last evaluation has ``dt = 0``: the released
+        step count is ours minus one, at a rung of ``1/(steps-1)`` rather than
+        ``1/steps``. Same ladder, one iteration finer, which is what makes a request for
+        50 steps do 50 of them and a progress bar reach its end.
+        """
+        grid = sigma_grid(params.steps + 1)
         shift = params.flow_shift
         if shift is not None:
             self.warn_off_release_ladder(shift, "its uniform ladder shifted, where the "

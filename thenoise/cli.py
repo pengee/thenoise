@@ -76,6 +76,12 @@ def _add_mesh_components(p: argparse.ArgumentParser) -> None:
     p.add_argument("--texture-vae", default="", metavar="PATH",
                    help="texture codec checkpoint, for a shape release that colours its "
                         "output")
+    # A sparse-voxel cascade ships one transformer per resolution; --dit is its 512
+    # stage, so only the stages above it need a word of their own.
+    p.add_argument("--shape-1024", default="", metavar="PATH",
+                   help="1024-resolution stage of a sparse-voxel cascade")
+    p.add_argument("--shape-1536", default="", metavar="PATH",
+                   help="1536-resolution stage of a sparse-voxel cascade")
 
 
 def require_model(args, command: str) -> None:

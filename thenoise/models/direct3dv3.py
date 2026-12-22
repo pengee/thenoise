@@ -55,6 +55,9 @@ class Direct3DV3ShapeModel(MeshModel):
     #: does not name, so declaring them is what lets the recipe hand all three in.
     COMPONENT_ROLES = ("shape_512", "shape_1024", "shape_1536")
 
+    #: Its own sampler, so no shared ladder (see :attr:`WALKS_LADDER`).
+    WALKS_LADDER = False
+
     #: The cascade is one resident phase that loops internally; the consistency sampler
     #: does not fit the euler/unipc ``denoise_step`` contract, so ``solve`` replaces it.
     #: The picture is fitted/segmented first (its own residency for BiRefNet), then every

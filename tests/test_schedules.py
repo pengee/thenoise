@@ -18,7 +18,8 @@ from types import SimpleNamespace
 import pytest
 import torch
 
-from conftest import CATALOG_IDS, IMAGE_CATALOG, IMAGE_CATALOG_IDS, MODEL_CATALOG
+from conftest import (CATALOG_IDS, IMAGE_CATALOG, IMAGE_CATALOG_IDS, LADDER_CATALOG,
+                      LADDER_IDS, MODEL_CATALOG)
 from thenoise.memory import MemoryManager
 from thenoise.models import (
     AnimaModel,
@@ -119,6 +120,9 @@ BARE = {
     # no DiT and no frame count enters it. The audio stream rides the same steps.
     "h3_video": {},
     "hunyuan3d21": {"checkpoint_prefs": {}},
+    # The ladder is the released uniform grid, so nothing but the device it is built on
+    # is read; ``num_latents`` never enters it.
+    "vecshape": {"checkpoint_prefs": {}},
 }
 
 # The adapters whose step schedule shifts with the image token count. Krea 2 is
@@ -136,8 +140,15 @@ FIRST_RUNG = {
     "ideogram46": 0.999877,
 }
 
+# These four sweeps are parametrized over the adapters that walk a ladder at all
+# (``conftest.LADDER_CATALOG``). Every assertion in them — one ``Step`` per iteration,
+# 1 down to 0, a fraction of the pass — is a statement about a run an adapter that
+# samples inside ``solve`` never makes: its sampler builds its own grids per stage, so
+# it opts out on the adapter (:attr:`DiffusionModel.WALKS_LADDER`), where the reason
+# travels with the code rather than sitting in a test's exclusion list.
 
-@pytest.mark.parametrize("model_cls", MODEL_CATALOG, ids=CATALOG_IDS)
+
+@pytest.mark.parametrize("model_cls", LADDER_CATALOG, ids=LADDER_IDS)
 @pytest.mark.parametrize("steps", [1, 4, 8])
 def test_schedule_contract(model_cls, steps):
     model = _bare(model_cls, **BARE[model_cls.name])
@@ -160,7 +171,7 @@ def test_schedule_contract(model_cls, steps):
     assert deltas[-1] == pytest.approx(ts[-1])
 
 
-@pytest.mark.parametrize("model_cls", MODEL_CATALOG, ids=CATALOG_IDS)
+@pytest.mark.parametrize("model_cls", LADDER_CATALOG, ids=LADDER_IDS)
 def test_schedule_resolution_dependence_matches_the_model(model_cls):
     small = _bare(model_cls, **BARE[model_cls.name]).schedule(_params(steps=8, width=512, height=512))
     large = _bare(model_cls, **BARE[model_cls.name]).schedule(_params(steps=8, width=1024, height=1024))
@@ -197,7 +208,7 @@ def test_image_sizes_round_up_to_the_patched_latent_grid(model_cls):
     assert model.resolve_size(1024, 512) == (1024, 512)
 
 
-@pytest.mark.parametrize("model_cls", MODEL_CATALOG, ids=CATALOG_IDS)
+@pytest.mark.parametrize("model_cls", LADDER_CATALOG, ids=LADDER_IDS)
 def test_percent_to_sigma_stays_strictly_below_one(model_cls):
     """ER-SDE divides by ``1 - sigma``: sigma_0 must be nudged below 1, never on it.
 
@@ -215,7 +226,7 @@ def test_percent_to_sigma_stays_strictly_below_one(model_cls):
     assert grid[1] < nudged < grid[0]
 
 
-@pytest.mark.parametrize("model_cls", MODEL_CATALOG, ids=CATALOG_IDS)
+@pytest.mark.parametrize("model_cls", LADDER_CATALOG, ids=LADDER_IDS)
 def test_percent_to_sigma_refuses_a_pass_that_never_started(model_cls):
     """No schedule means no answer, so it is refused rather than guessed from a shift —
     which is what would happen on a model whose ladder is not a shift at all.

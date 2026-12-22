@@ -1103,6 +1103,11 @@ CATALOG_IDS = [cls.name for cls in MODEL_CATALOG]
 # the class defaults (a video variant carries its own recipe, layered at resolve time).
 IMAGE_CATALOG = [cls for cls in MODEL_CATALOG if cls.MEDIUM == "image"]
 IMAGE_CATALOG_IDS = [cls.name for cls in IMAGE_CATALOG]
+# The adapters a step schedule means something for: an adapter that runs its own
+# sampler builds its own grids inside ``solve``, so the ladder contract has nothing to
+# hold still and :attr:`DiffusionModel.WALKS_LADDER` says so on the adapter.
+LADDER_CATALOG = [cls for cls in MODEL_CATALOG if cls.WALKS_LADDER]
+LADDER_IDS = [cls.name for cls in LADDER_CATALOG]
 
 
 # ------------------------------------------------------------------------ stub models
